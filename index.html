@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumo ao 1400</title>
+<meta name="claude:search" content="Plano de estudos de xadrez de 13 semanas em estilo de jogo, para subir o rating nas rápidas de 10 minutos. Tem missões diárias, XP, patentes, desafios semanais, conquistas e gráfico de rating, em tema escuro com botões verdes.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#262421;--card:#302e2b;--card2:#3c3a37;--g:#81b64c;--gd:#537133;--tx:#f4f4f2;--mu:#b5b3b0;--gold:#f7c045;--light:#ebecd0;--dark:#739552}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}h1,h2,h3{font-weight:900;line-height:1.2;margin:0 0 8px}h2{font-size:19px;margin-top:26px}
+a{color:#a7d877}.card{background:var(--card);border-radius:10px;padding:14px;margin:10px 0}.mu{color:var(--mu);font-size:13px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+.hero{display:flex;gap:14px;align-items:center}
+.board{width:76px;height:76px;flex:none;border-radius:6px;background:conic-gradient(var(--dark) 25%,var(--light) 0 50%,var(--dark) 0 75%,var(--light) 0) 0 0/38px 38px;display:grid;place-items:center;font-size:52px;color:#1b1a18}
+h1{font-size:28px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--card);border-radius:8px;padding:8px;text-align:center}.stat b{display:block;font-size:22px;font-weight:900}
+.bar{height:14px;background:var(--card2);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+</style>
+<header class="hero"><div class="board" aria-hidden="true">♞&#xFE0E;</div><div><h1>Rumo ao 1400</h1><div class="mu">Rápidas 10 min · 18/12/2026 a 18/03/2027 · 30 a 60 min por dia</div></div></header>
+<div class="stats"><div class="stat"><b id="rt">1036</b><span class="mu">rating atual</span></div><div class="stat"><b id="xp">0</b><span class="mu">XP</span></div><div class="stat"><b id="st">0</b><span class="mu">dias seguidos 🔥</span></div></div>
+<div class="card"><b id="lvl">♙ Peão</b><div class="bar"><i id="lvlbar"></i></div><div class="mu" id="lvlnext"></div></div>
+<div class="mu" id="sync">Seu progresso é salvo ao marcar as missões.</div>
+
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:var(--card2);color:var(--tx);font:900 15px Nunito,sans-serif;box-shadow:0 3px 0 #1d1c1a;cursor:pointer}
+.tabs button.full{background:var(--gd)}.tabs button[aria-pressed=true]{background:var(--g);box-shadow:0 3px 0 var(--gd)}
+.day{background:var(--card);border-radius:10px;padding:12px;margin:10px 0}.day h3{font-size:16px}
+label.m{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:8px;padding:10px;margin-top:6px;cursor:pointer}
+label.m input{width:22px;height:22px;flex:none;accent-color:var(--g);margin:1px 0 0}
+label.m:has(:checked){background:#3f5230}
+.tag{font-weight:900;color:var(--gold);font-size:12px;display:block}
+.boss{border:2px solid var(--gold)}
+</style>
+<h2>🗺️ Mapa da campanha</h2>
+<div class="tabs" id="tabs"></div>
+<div id="week"></div>
+
+<style>
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number]{width:110px;padding:9px;border-radius:8px;border:1px solid #66635f;background:var(--bg);color:var(--tx);font:700 16px Nunito,sans-serif}
+.btn{border:0;border-radius:8px;padding:10px 16px;background:var(--g);color:#fff;font:900 15px Nunito,sans-serif;box-shadow:0 4px 0 var(--gd);cursor:pointer}
+svg{width:100%;height:auto;display:block}
+.badges{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.badge{background:var(--card);border-radius:8px;padding:10px;opacity:.45}.badge.on{opacity:1;border:2px solid var(--gold)}
+</style>
+<h2>📈 Seu rating</h2>
+<div class="card"><div class="row"><label for="rin">Rating no fim da semana <b id="rw">1</b>:</label><input id="rin" type="number" min="100" max="3000" inputmode="numeric"><button class="btn" id="rsave">Salvar</button></div>
+<div id="chart"></div><div class="mu">Tracejado amarelo: meta. Verde: você. Marcos: 1150 (semana 4), 1275 (semana 9), 1400 (semana 13).</div></div>
+<h2>🏅 Conquistas</h2><div class="badges" id="badges"></div>
+
+<h2>⚔️ Regras do jogo</h2>
+<div class="card"><b>Antes de cada lance (3 perguntas):</b>
+<ol><li>O que o último lance do adversário ameaça?</li><li>Tenho xeque, captura ou ameaça?</li><li>Depois do meu lance, alguma peça fica solta?</li></ol>
+<b>Disciplina</b>
+<ul><li>Jogue só 10 min (10+0) para a meta. Nada de bullet durante a campanha.</li><li>2 derrotas seguidas: pare por hoje.</li><li>Analise primeiro sem motor: ache o seu pior lance. Depois confira.</li><li>Use o relógio: não termine perdendo com 7 minutos sobrando.</li></ul></div>
+
+<h2>📖 Repertório enxuto</h2>
+<div class="card"><p><b>Brancas: Italiana.</b> 1.e4 e5 2.Cf3 Cc6 3.Bc4, depois c3, d3 e roque.</p><p><b>Pretas contra 1.e4:</b> 1...e5. Se vier 3.Bc4 Cf6 4.Cg5, responda 4...d5 5.exd5 Ca5.</p><p><b>Pretas contra 1.d4:</b> 1...d5, ...e6, ...Cf6, ...Be7 e roque.</p><div class="mu">Contra o resto: peão no centro, cavalos e bispos para fora, roque cedo.</div></div>
+
+<h2>🎒 Inventário</h2>
+<div class="card"><ul>
+<li><a href="https://lichess.org/training/themes">Lichess: problemas por tema</a> (seu treino de tática, sem limite diário; no Chess.com grátis são 3 problemas ranqueados por dia)</li>
+<li><a href="https://lichess.org/practice">Lichess Practice</a>: mates e finais contra o computador</li>
+<li><a href="https://lichess.org/analysis">Lichess: tabuleiro de análise</a> (cole o PGN das suas partidas)</li>
+<li>YouTube em português: <a href="https://www.youtube.com/results?search_query=GM+Krikor+aula+de+xadrez">GM Krikor</a>, <a href="https://www.youtube.com/results?search_query=GM+Rafael+Leit%C3%A3o+aula">GM Rafael Leitão</a>, <a href="https://www.youtube.com/results?search_query=Xadrez+Brasil+aula">Xadrez Brasil</a></li>
+<li>Livros (opcionais): <i>Xadrez Básico</i> (D'Agostini); <i>Logical Chess: Move by Move</i> (Chernev, em inglês); <i>Silman's Complete Endgame Course</i> (em inglês)</li></ul></div>
+<p class="mu">A meta de +364 pontos em 3 meses é ousada. Chegar a 1250–1300 já será um ótimo resultado; rating oscila, então olhe a tendência de várias semanas.</p>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const L=(t,u)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const T=(n,k)=>L(n,'https://lichess.org/training/'+k);
+const Y=(t)=>L('vídeo: '+t,'https://www.youtube.com/results?search_query='+encodeURIComponent('xadrez '+t));
+const P=L('Lichess Practice','https://lichess.org/practice');
+// [título, tática, final, abertura, aula, chefe]
+const W=[
+['Peças soltas',T('peças penduradas','hangingPiece'),'Mate com dama e com duas torres','Princípios: centro, desenvolvimento, roque','princípios de abertura','3 partidas seguidas sem entregar peça de graça'],
+['Garfos',T('garfo','fork'),'Mate com rei e torre','Italiana: 6 primeiros lances','garfo tática','Acertar 8 de 10 problemas de garfo'],
+['Cravadas e espetos',T('cravada','pin')+' e '+T('espeto','skewer'),'Regra do quadrado','1...e5 e defesa contra o mate do pastor','cravada e espeto','Analisar 3 derrotas e anotar o erro que mais repete'],
+['Mates básicos',T('mate em 1','mateIn1')+' e '+T('mate em 2','mateIn2'),'Oposição de reis','Defesa 4.Cg5 d5 5.exd5 Ca5','padrões de mate','Marco do mês 1: rating 1150'],
+['Ataques descobertos',T('ataque descoberto','discoveredAttack'),'Rei e peão contra rei','Pretas contra 1.d4','ataque descoberto','Ganhar 5 finais de rei e peão contra o computador'],
+['Mate na última fileira',T('mate do corredor','backRankMate'),'Casas-chave no final de peões','Italiana com c3 e d3','mate do corredor','Sequência de 15 no '+L('Puzzle Storm','https://lichess.org/storm')],
+['Defensor removido',T('desvio','deflection')+' e '+T('captura do defensor','capturingDefender'),'Peão passado: apoiar e promover','Revisar onde você saiu da abertura','desvio e remoção do defensor','Analisar 3 partidas sem motor antes de conferir'],
+['Plano de meio-jogo',T('meio-jogo','middlegame'),'Torre atrás do peão passado','Planos típicos da Italiana','colunas abertas e casas fracas','Explicar seu plano em 3 partidas'],
+['Segurança do rei',T('ataque na ala do rei','kingsideAttack'),'Posição de Lucena','Sua pior linha com as pretas','ataque ao roque','Marco do mês 2: rating 1275'],
+['Converter vantagem',T('finais de peões','pawnEndgame'),'Posição de Philidor','Armadilhas da Italiana','como ganhar posição ganha','Com peça a mais, trocar e vencer 3 vezes'],
+['Cálculo',T('problemas longos','long'),'Finais de torre: rei ativo','Revisar as 3 respostas do repertório','cálculo lances candidatos','Acertar 7 de 10 problemas longos'],
+['Gestão do tempo',T('mistura de temas','mix'),'Revisar Lucena e Philidor','Jogar os 8 primeiros lances com fluidez','gestão de tempo nas rápidas','5 partidas sem ficar abaixo de 1 min antes do lance 30'],
+['Chefão final',T('mistura de temas','mix'),'Revisão dos finais que você errou','Só revisão, nada novo','erros comuns até 1400','Fechar a campanha: rating 1400']];
+const PHASE=i=>i<4?'Fase 1: pare de entregar peças':i<9?'Fase 2: tática e finais':'Fase 3: converter e competir';
+function days(w){const[,t,f,a,v]=w;return[
+['⚔️ Ataque',`10 min de ${t} + 1 partida de 10 min`,`Revisar a partida + 15 min de ${t} + ${Y(v)}`],
+['♜ Finais',`10 min de ${t} + 20 min de final: ${f} (${P})`,`1 partida + 10 min de revisão`],
+['♞ Arena',`10 min de ${t} + 1 partida`,`10 min de abertura (${a}) + 1 partida`],
+['🔍 Detetive',`15 min analisando sua pior derrota + 15 min de ${t}`,`Abertura: ${a} + 1 partida`],
+['🎓 Academia',`10 min de ${t} + 20 min de aula (${Y(v)})`,`1 partida + repetir nela a ideia da aula`],
+['👑 Prova',`5 min de problemas + 1 partida + 5 min de análise`,`2ª partida com análise + anotar o rating da semana`]]}
+const RK=[[0,'♙ Peão'],[500,'♘ Cavalo'],[1200,'♗ Bispo'],[2200,'♖ Torre'],[3400,'♕ Dama'],[4500,'♔ Rei']];
+const start=new Date(2026,11,18);
+let cur=Math.min(12,Math.max(0,Math.floor((Date.now()-start)/6048e5)));
+let S={done:{},r:{},t:0};
+const KEY='rumo1400';
+try{S=JSON.parse(localStorage.getItem(KEY))||S}catch(e){}
+const fmt=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const add=n=>new Date(2026,11,18+n);
+const count=i=>Object.keys(S.done).filter(k=>k.startsWith(i+'-')&&S.done[k]).length;
+function renderWeek(){
+ const w=W[cur];
+ $('tabs').innerHTML=W.map((_,i)=>`<button data-w="${i}" aria-pressed="${i==cur}" class="${count(i)>=13?'full':''}" aria-label="Semana ${i+1}">${i+1}</button>`).join('');
+ const box=(k,tag,txt)=>`<label class="m"><input type="checkbox" data-k="${k}" ${S.done[k]?'checked':''}><span><span class="tag">${tag}</span>${txt}</span></label>`;
+ $('week').innerHTML=`<div class="card"><div class="mu">${PHASE(cur)} · ${fmt(add(cur*7))} a ${fmt(add(cur*7+6))}</div><h3>Semana ${cur+1}: ${w[0]}</h3><div class="mu">6 dias de missão e 1 de descanso. A principal leva uns 30 min; com o bônus, 1 h.</div></div>`+
+ days(w).map((d,j)=>`<div class="day"><h3>Dia ${j+1} · ${d[0]}</h3>${box(`${cur}-${j}-a`,'PRINCIPAL · +30 XP',d[1])}${box(`${cur}-${j}-b`,'BÔNUS · +20 XP',d[2])}</div>`).join('')+
+ `<div class="day boss"><h3>🐉 Desafio da semana</h3>${box(`${cur}-x`,'CHEFE · +100 XP',w[5])}</div>`;
+ $('rw').textContent=cur+1;$('rin').value=S.r[cur]||'';
+}
+function renderStats(){
+ let xp=0,b=0,boss=0;for(const k in S.done)if(S.done[k]){if(k.endsWith('-x')){xp+=100;boss++}else if(k.endsWith('a'))xp+=30;else{xp+=20;b++}}
+ let n=0,best=0,run=0;for(let i=0;i<13;i++)for(let j=0;j<6;j++){if(S.done[`${i}-${j}-a`]){run++;n++;best=Math.max(best,run)}else run=0}
+ // sequência atual: termina na última missão principal marcada
+ let seq=0,all=[];for(let i=0;i<13;i++)for(let j=0;j<6;j++)all.push(!!S.done[`${i}-${j}-a`]);
+ for(let k=all.lastIndexOf(true);k>=0&&all[k];k--)seq++;
+ const ws=Object.keys(S.r).map(Number).sort((a,c)=>a-c),rt=ws.length?S.r[ws.at(-1)]:1036,max=Math.max(1036,...Object.values(S.r));
+ $('xp').textContent=xp;$('st').textContent=seq;$('rt').textContent=rt;
+ let i=RK.findLastIndex(r=>xp>=r[0]),nx=RK[i+1];$('lvl').textContent='Patente: '+RK[i][1];
+ $('lvlbar').style.width=(nx?(xp-RK[i][0])/(nx[0]-RK[i][0])*100:100)+'%';$('lvlnext').textContent=nx?`Faltam ${nx[0]-xp} XP para ${nx[1]}`:'Patente máxima!';
+ $('badges').innerHTML=[['🚀','Primeiro lance','1 missão principal',n>0],['🔥','Em chamas','6 missões principais seguidas',best>=6],['💪','Hora extra','20 bônus',b>=20],['🐉','Caça-chefes','6 desafios',boss>=6],['🥉','Bronze','Rating 1150',max>=1150],['🥈','Prata','Rating 1275',max>=1275],['🥇','Ouro','Rating 1400',max>=1400],['🏰','Maratonista','60 missões principais',n>=60]]
+  .map(a=>`<div class="badge ${a[3]?'on':''}">${a[0]} <b>${a[1]}</b><div class="mu">${a[2]}</div></div>`).join('');
+ const X=w=>40+w*42,Yy=r=>190-(Math.min(1500,Math.max(900,r))-900)/600*170;
+ const goal=[[0,1036],[4,1150],[9,1275],[13,1400]],me=[[0,1036],...ws.map(w=>[w+1,S.r[w]])];
+ const pts=a=>a.map(p=>X(p[0])+','+Yy(p[1])).join(' ');
+ $('chart').innerHTML=`<svg viewBox="0 0 600 215" role="img" aria-label="Gráfico de rating">`+[1000,1200,1400].map(v=>`<line x1="40" x2="590" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#4a4845"/><text x="2" y="${Yy(v)+4}" fill="#b5b3b0" font-size="12">${v}</text>`).join('')+
+ `<polyline points="${pts(goal)}" fill="none" stroke="#f7c045" stroke-width="2" stroke-dasharray="6 5"/><polyline points="${pts(me)}" fill="none" stroke="#81b64c" stroke-width="4"/>`+me.map(p=>`<circle cx="${X(p[0])}" cy="${Yy(p[1])}" r="5" fill="#81b64c"/>`).join('')+`<text x="40" y="210" fill="#b5b3b0" font-size="12">início</text><text x="545" y="210" fill="#b5b3b0" font-size="12">sem. 13</text></svg>`;
+}
+let ref=null,ready=false,busy=false,dirty=false;
+async function push(){if(!ref||!ready)return;dirty=true;if(busy)return;busy=true;
+ while(dirty){dirty=false;try{await ref.set(JSON.parse(JSON.stringify(S)))}catch(e){$('sync').textContent='Não consegui sincronizar; o progresso fica neste aparelho.'}}busy=false}
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+$('tabs').onclick=e=>{const w=e.target.dataset.w;if(w!=null){cur=+w;const x=$('tabs').scrollLeft;renderWeek();$('tabs').scrollLeft=x}};
+$('week').onchange=e=>{const k=e.target.dataset.k;if(!k)return;S.done[k]=e.target.checked;save();renderStats();const b=$('tabs').children[cur];b.classList.toggle('full',count(cur)>=13)};
+$('rsave').onclick=()=>{const v=+$('rin').value;if(v>=100&&v<=3000)S.r[cur]=v;else if(!$('rin').value)delete S.r[cur];else return;save();renderStats()};
+renderWeek();renderStats();
+(async()=>{try{
+ const db=await window.claude?.use('db'),user=await window.claude?.use('user');if(!db||!user)return;
+ const id=await user.id();if(!id)return;
+ const d=db.doc('data/users/'+id),snap=await d.get();ref=d;ready=true;
+ if(snap.exists){const c=snap.data();if((c.t||0)>=S.t){S=JSON.parse(JSON.stringify({done:{},r:{},...c}));renderWeek();renderStats()}else push()}else if(S.t)push();
+ $('sync').textContent='Progresso sincronizado na sua conta.';
+}catch(e){}})();
+</script>
+</body>
+</html>
